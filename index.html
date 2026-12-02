@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickKart AI — 10-Minute Smart Grocery Delivery</title>
+  <!-- Google Fonts: Plus Jakarta Sans for a crisp, modern UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons CDN for clean UI icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <!-- Brand Logo & Delivery Time -->
+      <div class="nav-left">
+        <a href="#" class="logo" onclick="resetFilters()">
+          <span class="logo-icon"><i data-lucide="zap"></i></span>
+          <span class="logo-text">Quick<span class="highlight">Kart</span> <span class="ai-badge">AI</span></span>
+        </a>
+        <div class="delivery-pill">
+          <span class="delivery-time">Delivery in <strong>10 mins</strong></span>
+          <span class="delivery-loc"><i data-lucide="map-pin"></i> Home • Sector 42, Indiranagar</span>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-wrapper">
+        <i data-lucide="search" class="search-icon"></i>
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder='Search "milk", "avocado", "sourdough", "snacks"...' 
+          autocomplete="off"
+        />
+        <button id="clearSearchBtn" class="clear-search hidden" title="Clear search">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- Right Actions: AI Trigger & Cart Button -->
+      <div class="nav-right">
+        <button class="ai-nav-btn" id="openAiBtn">
+          <i data-lucide="sparkles"></i>
+          <span>Ask AI</span>
+        </button>
+
+        <button class="cart-btn" id="openCartBtn">
+          <i data-lucide="shopping-bag"></i>
+          <div class="cart-btn-info">
+            <span id="navCartCount">0 items</span>
+            <strong id="navCartTotal">₹0</strong>
+          </div>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="container main-content">
+    
+    <!-- Hero Banner -->
+    <section class="hero-banner">
+      <div class="hero-content">
+        <span class="hero-tag"><i data-lucide="sparkles"></i> AI-Powered Smart Pantry</span>
+        <h1>Fresh groceries delivered at lightning speed.</h1>
+        <p>Need recipe ideas or forgot an ingredient? Ask QuickKart AI to build your basket automatically.</p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="scrollToProducts()">Shop Now</button>
+          <button class="btn-secondary" id="heroAiBtn">
+            <i data-lucide="bot"></i> Plan a Meal with AI
+          </button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card">
+          <div class="hero-card-badge">⚡ 10 MIN EXPRESS</div>
+          <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80" alt="Fresh Groceries" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Section -->
+    <section class="categories-section">
+      <div class="section-header">
+        <h2>Shop by Category</h2>
+        <span class="subtitle" id="activeCategoryLabel">Showing all fresh essentials</span>
+      </div>
+      <div class="category-list" id="categoryList">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Product Grid Section -->
+    <section class="products-section" id="productsSection">
+      <div class="section-header">
+        <h2 id="productSectionTitle">Popular Near You</h2>
+        <span class="item-count" id="productCountBadge">0 items</span>
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="emptyState" class="empty-state hidden">
+        <i data-lucide="search-x"></i>
+        <h3>No groceries found</h3>
+        <p>Try searching for something else or ask QuickKart AI for recommendations.</p>
+        <button class="btn-primary" onclick="resetFilters()">View All Products</button>
+      </div>
+
+      <!-- Product Grid -->
+      <div class="product-grid" id="productGrid">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= SLIDE-OVER CART DRAWER ================= -->
+  <div class="overlay hidden" id="cartOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+      <div class="cart-title">
+        <h3>My Cart</h3>
+        <span class="delivery-tag"><i data-lucide="zap"></i> 10 mins</span>
+      </div>
+      <button class="icon-btn" id="closeCartBtn"><i data-lucide="x"></i></button>
+    </div>
+
+    <!-- Cart Items Container -->
+    <div class="cart-body" id="cartItemsContainer">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+    <!-- Bill Details & Checkout Footer -->
+    <div class="cart-footer" id="cartFooter">
+      <div class="bill-details">
+        <h4>Bill Details</h4>
+        <div class="bill-row">
+          <span>Item Total</span>
+          <span id="cartSubtotal">₹0</span>
+        </div>
+        <div class="bill-row">
+          <span>Delivery Charge <small class="free-tag" id="freeDeliveryBadge">FREE above ₹199</small></span>
+          <span id="cartDelivery">₹25</span>
+        </div>
+        <div class="bill-row">
+          <span>Handling & AI Packing Fee</span>
+          <span id="cartHandling">₹5</span>
+        </div>
+        <div class="bill-row total-row">
+          <span>Grand Total</span>
+          <span id="cartGrandTotal">₹0</span>
+        </div>
+      </div>
+
+      <button class="checkout-btn" id="proceedCheckoutBtn">
+        <span>Proceed to Checkout</span>
+        <span id="checkoutBtnTotal">₹0 <i data-lucide="arrow-right"></i></span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= CHECKOUT SUMMARY MODAL ================= -->
+  <div class="modal-backdrop hidden" id="checkoutModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Order Summary & Checkout</h3>
+        <button class="icon-btn" id="closeCheckoutModalBtn"><i data-lucide="x"></i></button>
+      </div>
+
+      <div id="checkoutFormState">
+        <div class="checkout-address-box">
+          <i data-lucide="map-pin"></i>
+          <div>
+            <strong>Delivering to Home (10 Mins)</strong>
+            <p>Flat 402, Greenview Apartments, Sector 42, Indiranagar</p>
+          </div>
+        </div>
+
+        <div class="checkout-items-summary" id="checkoutSummaryList">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="checkout-payment-method">
+          <label class="section-label">Payment Method</label>
+          <div class="payment-options">
+            <label class="payment-option selected">
+              <input type="radio" name="payment" value="UPI" checked />
+              <span>UPI / QR Code (Instant)</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment" value="COD" />
+              <span>Cash on Delivery</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="checkout-final-total">
+          <span>Total Payable</span>
+          <strong id="modalFinalTotal">₹0</strong>
+        </div>
+
+        <button class="btn-primary full-width" id="placeOrderBtn">
+          Place Order Now
+        </button>
+      </div>
+
+      <!-- Order Success State -->
+      <div id="orderSuccessState" class="order-success hidden">
+        <div class="success-icon"><i data-lucide="check-circle-2"></i></div>
+        <h3>Order Placed Successfully!</h3>
+        <p>Your QuickKart rider is picking up your items. Arriving in <strong>10 minutes</strong>.</p>
+        <div class="order-id-pill">Order ID: <span id="generatedOrderId">#QK-8821</span></div>
+        <button class="btn-primary full-width" id="doneOrderBtn">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FLOATING AI SHOPPING ASSISTANT ================= -->
+  <button class="ai-fab" id="aiFabBtn" title="QuickKart AI Assistant">
+    <i data-lucide="sparkles"></i>
+    <span>AI Assistant</span>
+  </button>
+
+  <div class="ai-widget hidden" id="aiWidget">
+    <div class="ai-widget-header">
+      <div class="ai-header-info">
+        <div class="ai-avatar"><i data-lucide="bot"></i></div>
+        <div>
+          <h4>QuickKart AI</h4>
+          <span class="ai-status"><span class="dot"></span> Ready for Gemini API</span>
+        </div>
+      </div>
+      <button class="icon-btn white" id="closeAiBtn"><i data-lucide="x"></i></button>
+    </div>
+
+    <div class="ai-chat-body" id="aiChatBody">
+      <div class="ai-message bot">
+        Hi! I'm your QuickKart AI grocery assistant. Ask me for meal ideas, healthy snacks, or tell me what you're cooking—I'll suggest products you can add in one click!
+      </div>
+      <div class="ai-suggestions-chips">
+        <button class="chip" onclick="sendQuickPrompt('Ingredients for pasta dinner')">🍝 Pasta dinner</button>
+        <button class="chip" onclick="sendQuickPrompt('Healthy breakfast ideas')">🥑 Healthy breakfast</button>
+        <button class="chip" onclick="sendQuickPrompt('Movie night snacks')">🍿 Movie snacks</button>
+      </div>
+    </div>
+
+    <form class="ai-input-area" id="aiChatForm">
+      <input 
+        type="text" 
+        id="aiPromptInput" 
+        placeholder="Ask AI (e.g., 'Make a smoothie')..." 
+        required 
+      />
+      <button type="submit" class="ai-send-btn"><i data-lucide="send"></i></button>
+    </form>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden">Item added to cart!</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
